@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% if edit_mode %}Edit Household{% else %}Register Household{% endif %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7fa;
+            padding: 2em;
+            color: #333;
+        }
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: white;
+            padding: 2.5em 3em;
+            border-radius: 12px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2f80ed;
+            text-align: center;
+            margin-bottom: 1.5em;
+        }
+        fieldset {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5em 2em;
+            margin-bottom: 1.5em;
+        }
+        legend {
+            font-weight: 700;
+            font-size: 1.15em;
+            color: #2f80ed;
+            padding: 0 0.8em;
+        }
+        label {
+            display: block;
+            margin: 1em 0 0.4em;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="text"], 
+        input[type="date"], 
+        select, 
+        textarea, 
+        input[type="file"] {
+            width: 100%;
+            padding: 0.75em 1em;
+            border: 1px solid #bdbdbd;
+            border-radius: 7px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2f80ed;
+        }
+        input[type="file"] {
+            padding: 0.5em;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        small {
+            display: block;
+            margin-top: 0.3em;
+            color: #666;
+            font-size: 0.9em;
+        }
+        small a {
+            color: #2f80ed;
+        }
+        button.submit-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(90deg, #56ccf2, #2f80ed);
+            color: white;
+            font-weight: 700;
+            padding: 1em;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 1.5em;
+            transition: background 0.3s ease, transform 0.2s;
+        }
+        button.submit-btn:hover {
+            background: linear-gradient(90deg, #2f80ed, #56ccf2);
+            transform: translateY(-2px);
+        }
+        button.submit-btn:active {
+            transform: translateY(0);
+        }
+        .family-member {
+            border: 2px solid #e0e0e0;
+            margin-bottom: 1.2em;
+            padding: 1.2em;
+            border-radius: 8px;
+            background: #f9fbff;
+            position: relative;
+        }
+        .family-member-header {
+            font-weight: 700;
+            color: #2f80ed;
+            margin-bottom: 1em;
+            font-size: 1.05em;
+        }
+        .add-member-btn {
+            background: #2f80ed;
+            color: white;
+            padding: 0.7em 1.5em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 0.8em;
+            transition: background 0.3s;
+            font-size: 1em;
+        }
+        .add-member-btn:hover {
+            background: #56ccf2;
+        }
+        .remove-member-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.6em 1.2em;
+            margin-top: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .remove-member-btn:hover {
+            background: #c0392b;
+        }
+        .family-members-list {
+            margin-top: 1em;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .messages {
+            background: #ffdddd;
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 1em 1.5em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            text-align: center;
+        }
+        .messages ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .messages li {
+            margin: 0.3em 0;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 1.5em;
+        }
+        .back-link a {
+            color: #2f80ed;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        .required-note {
+            color: #e74c3c;
+            font-size: 0.9em;
+            text-align: center;
+            margin-bottom: 1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>{% if edit_mode %}Edit Household - Card: {{ household.card_number }}{% else %}Register New Household{% endif %}</h2>
+        
+        <p class="required-note">* indicates required fields</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="messages">
+              <ul>
+              {% for message in messages %}
+                <li>{{ message }}</li>
+              {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" enctype="multipart/form-data" id="registrationForm">
+            <fieldset>
+                <legend>Head of Family Details</legend>
+                
+                <label for="full_name">Full Name *</label>
+                <input type="text" id="full_name" name="full_name" 
+                 value="{{ household.full_name if edit_mode else form_data.full_name if form_data else '' }}" required>
+
+                <label for="dob">Date of Birth *</label>
+                <input type="date" id="dob" name="dob" 
+                 value="{{ household.dob if edit_mode else form_data.dob if form_data else '' }}" required>
+
+                <label for="gender">Gender *</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="Male" {% if (edit_mode and household.gender=='Male') or (form_data and form_data.gender=='Male') %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if (edit_mode and household.gender=='Female') or (form_data and form_data.gender=='Female') %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if (edit_mode and household.gender=='Other') or (form_data and form_data.gender=='Other') %}selected{% endif %}>Other</option>
+                </select>
+
+                <label for="mobile_number">Mobile Number (10 digits) *</label>
+                <input type="text" id="mobile_number" name="mobile_number" 
+                 pattern="[0-9]{10}" maxlength="10" placeholder="e.g., 9876543210"
+                 value="{{ household.mobile_number if edit_mode else form_data.mobile_number if form_data else '' }}" required>
+
+                <label for="aadhaar_number">Aadhaar Number (12 digits) *</label>
+                <input type="text" id="aadhaar_number" name="aadhaar_number" 
+                 pattern="[2-9][0-9]{11}" maxlength="12" placeholder="e.g., 234567891234"
+                 value="{{ household.aadhaar_number if edit_mode else form_data.aadhaar_number if form_data else '' }}" required>
+            </fieldset>
+
+            <fieldset>
+                <legend>Address Details</legend>
+                
+                <label for="residential_address">Complete Residential Address *</label>
+                <textarea id="residential_address" name="residential_address" rows="3" placeholder="Enter full address with pincode" required>{{ household.residential_address if edit_mode else form_data.residential_address if form_data else '' }}</textarea>
+
+                <label for="proof_of_address">Proof of Address (PDF Optional)</label>
+                <input type="file" id="proof_of_address" name="proof_of_address" accept="application/pdf">
+                {% if edit_mode and household.proof_of_address %}
+                    <small>Current: <a href="/{{ household.proof_of_address }}" target="_blank">View Document</a></small>
+                {% endif %}
+
+                <label for="aadhaar_address">Aadhaar with Current Address (PDF Optional)</label>
+                <input type="file" id="aadhaar_address" name="aadhaar_address" accept="application/pdf">
+                {% if edit_mode and household.aadhaar_address %}
+                    <small>Current: <a href="/{{ household.aadhaar_address }}" target="_blank">View Document</a></small>
+                {% endif %}
+
+                <label for="electricity_water_bill">Electricity / Water Bill (PDF Optional)</label>
+                <input type="file" id="electricity_water_bill" name="electricity_water_bill" accept="application/pdf">
+                {% if edit_mode and household.electricity_water_bill %}
+                    <small>Current: <a href="/{{ household.electricity_water_bill }}" target="_blank">View Document</a></small>
+                {% endif %}
+
+                <label for="rent_agreement">Rent Agreement (PDF Optional)</label>
+                <input type="file" id="rent_agreement" name="rent_agreement" accept="application/pdf">
+                {% if edit_mode and household.rent_agreement %}
+                    <small>Current: <a href="/{{ household.rent_agreement }}" target="_blank">View Document</a></small>
+                {% endif %}
+            </fieldset>
+
+            <fieldset>
+                <legend>Family Members (Add at least one) *</legend>
+                <div id="family-members-list" class="family-members-list">
+                    {% if edit_mode and members %}
+                        {% for m in members %}
+                            <div class="family-member" data-index="{{ loop.index }}">
+                                <div class="family-member-header">Family Member {{ loop.index }}</div>
+                                
+                                <label>Full Name *</label>
+                                <input type="text" name="family_member_name_{{ loop.index }}" value="{{ m.name }}" required>
+
+                                <label>Relationship to Head *</label>
+                                <select name="family_member_relation_{{ loop.index }}" required>
+                                    <option value="">Select relationship</option>
+                                    <option value="Father" {% if m.relation_to_head=='Father' %}selected{% endif %}>Father</option>
+                                    <option value="Mother" {% if m.relation_to_head=='Mother' %}selected{% endif %}>Mother</option>
+                                    <option value="Spouse" {% if m.relation_to_head=='Spouse' %}selected{% endif %}>Spouse</option>
+                                    <option value="Son" {% if m.relation_to_head=='Son' %}selected{% endif %}>Son</option>
+                                    <option value="Daughter" {% if m.relation_to_head=='Daughter' %}selected{% endif %}>Daughter</option>
+                                    <option value="Brother" {% if m.relation_to_head=='Brother' %}selected{% endif %}>Brother</option>
+                                    <option value="Sister" {% if m.relation_to_head=='Sister' %}selected{% endif %}>Sister</option>
+                                    <option value="Grandfather" {% if m.relation_to_head=='Grandfather' %}selected{% endif %}>Grandfather</option>
+                                    <option value="Grandmother" {% if m.relation_to_head=='Grandmother' %}selected{% endif %}>Grandmother</option>
+                                    <option value="Uncle" {% if m.relation_to_head=='Uncle' %}selected{% endif %}>Uncle</option>
+                                    <option value="Aunt" {% if m.relation_to_head=='Aunt' %}selected{% endif %}>Aunt</option>
+                                </select>
+
+                                <label>Date of Birth *</label>
+                                <input type="date" name="family_member_dob_{{ loop.index }}" value="{{ m.age_or_dob }}" required>
+
+                                <label>Aadhaar Number (Optional)</label>
+                                <input type="text" name="family_member_aadhaar_{{ loop.index }}" 
+                                 pattern="[2-9][0-9]{11}" maxlength="12" placeholder="12 digits starting with 2-9"
+                                 value="{{ m.aadhaar_number }}">
+
+                                <button type="button" class="remove-member-btn" onclick="removeFamilyMember(this)">Remove This Member</button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <button type="button" class="add-member-btn" onclick="addFamilyMember()">+ Add Family Member</button>
+            </fieldset>
+
+            <fieldset>
+                <legend>Identity Documents (Optional)</legend>
+                
+                <label for="head_pancard_voter">PAN Card / Voter ID (Head of Family)</label>
+                <input type="file" id="head_pancard_voter" name="head_pancard_voter" accept="application/pdf">
+                {% if edit_mode and household.head_pancard_voter %}
+                    <small>Current: <a href="/{{ household.head_pancard_voter }}" target="_blank">View Document</a></small>
+                {% endif %}
+
+                <label for="family_aadhaar">Aadhaar Cards of Family Members (Multiple PDFs)</label>
+                <input type="file" id="family_aadhaar" name="family_aadhaar" multiple accept="application/pdf">
+                <small>You can select multiple PDF files at once</small>
+            </fieldset>
+
+            <fieldset>
+                <legend>Income & Card Category</legend>
+                
+                <label for="income_certificate">Income Certificate (PDF Optional)</label>
+                <input type="file" id="income_certificate" name="income_certificate" accept="application/pdf">
+                {% if edit_mode and household.income_certificate %}
+                    <small>Current: <a href="/{{ household.income_certificate }}" target="_blank">View Document</a></small>
+                {% endif %}
+
+                <label for="ration_card_type">Type of Ration Card *</label>
+                <select id="ration_card_type" name="ration_card_type" required>
+                    <option value="">Select Card Type</option>
+                    <option value="PHH" {% if (edit_mode and household.card_type=='PHH') or (form_data and form_data.ration_card_type=='PHH') %}selected{% endif %}>Priority Household (PHH)</option>
+                    <option value="AAY" {% if (edit_mode and household.card_type=='AAY') or (form_data and form_data.ration_card_type=='AAY') %}selected{% endif %}>Antyodaya Anna Yojana (AAY)</option>
+                    <option value="APL" {% if (edit_mode and household.card_type=='APL') or (form_data and form_data.ration_card_type=='APL') %}selected{% endif %}>Non-Priority / Above Poverty Line (APL)</option>
+                </select>
+            </fieldset>
+
+            <button type="submit" class="submit-btn">
+                {% if edit_mode %}Update Household Details{% else %}Register Household{% endif %}
+            </button>
+        </form>
+
+        <div class="back-link">
+            <a href="{{ url_for('admin_dashboard') }}">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize member count
+        let memberCount = {% if edit_mode and members %}{{ members|length }}{% else %}0{% endif %};
+
+        // Function to add a new family member
+        function addFamilyMember() {
+            memberCount++;
+            const list = document.getElementById('family-members-list');
+            const div = document.createElement('div');
+            div.className = 'family-member';
+            div.setAttribute('data-index', memberCount);
+            div.innerHTML = `
+                <div class="family-member-header">Family Member ${memberCount}</div>
+                
+                <label>Full Name *</label>
+                <input type="text" name="family_member_name_${memberCount}" required>
+
+                <label>Relationship to Head *</label>
+                <select name="family_member_relation_${memberCount}" required>
+                    <option value="">Select relationship</option>
+                    <option value="Father">Father</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Spouse">Spouse</option>
+                    <option value="Son">Son</option>
+                    <option value="Daughter">Daughter</option>
+                    <option value="Brother">Brother</option>
+                    <option value="Sister">Sister</option>
+                    <option value="Grandfather">Grandfather</option>
+                    <option value="Grandmother">Grandmother</option>
+                    <option value="Uncle">Uncle</option>
+                    <option value="Aunt">Aunt</option>
+                </select>
+
+                <label>Date of Birth *</label>
+                <input type="date" name="family_member_dob_${memberCount}" required>
+
+                <label>Aadhaar Number (Optional)</label>
+                <input type="text" name="family_member_aadhaar_${memberCount}" 
+                 pattern="[2-9][0-9]{11}" maxlength="12" placeholder="12 digits starting with 2-9">
+
+                <button type="button" class="remove-member-btn" onclick="removeFamilyMember(this)">Remove This Member</button>
+            `;
+            list.appendChild(div);
+        }
+
+        // Function to remove a family member
+        function removeFamilyMember(button) {
+            if (confirm('Are you sure you want to remove this family member?')) {
+                button.parentElement.remove();
+            }
+        }
+
+        // Form validation before submission
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            const familyMembers = document.querySelectorAll('.family-member');
+            
+            if (familyMembers.length === 0) {
+                e.preventDefault();
+                alert('Please add at least one family member before submitting the form.');
+                return false;
+            }
+
+            // Confirm submission
+            if (!confirm('Are you sure you want to submit this form?')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Add first family member automatically if registering new household
+        {% if not edit_mode %}
+        window.addEventListener('DOMContentLoaded', function() {
+            if (memberCount === 0) {
+                addFamilyMember();
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>

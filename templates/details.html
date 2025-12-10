@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ration Card Details</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f4f7fa; 
+            color: #333; 
+            padding: 2em;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h2, h3 { 
+            color: #2f80ed; 
+            text-align: center;
+        }
+        .info { 
+            background: white; 
+            padding: 1.5em 2em; 
+            border-radius: 12px; 
+            margin-bottom: 1.5em;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .info-row {
+            margin-bottom: 0.8em;
+            display: flex;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5em;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #2f80ed;
+            min-width: 200px;
+        }
+        .info-value {
+            flex: 1;
+        }
+        .pdf-link { 
+            color: #0073e6; 
+            text-decoration: underline;
+            margin-right: 10px;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background: white; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1); 
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td { 
+            padding: 12px 14px; 
+            border-bottom: 1px solid #ddd; 
+        }
+        th { 
+            background: #2f80ed; 
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover { 
+            background: #f1f9ff; 
+        }
+        .back-link { 
+            text-align: center; 
+            margin-top: 1.8em;
+        }
+        .back-link a { 
+            color: white;
+            background: #2f80ed;
+            padding: 0.8em 2em;
+            border-radius: 8px;
+            text-decoration: none; 
+            font-weight: 600;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+        .back-link a:hover {
+            background: #56ccf2;
+        }
+        .messages {
+            background: #ffdddd;
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            text-align: center;
+        }
+        .messages ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .card-header {
+            background: linear-gradient(90deg, #56ccf2, #2f80ed);
+            color: white;
+            padding: 1.5em;
+            border-radius: 12px;
+            margin-bottom: 2em;
+            text-align: center;
+        }
+        .card-header h2 {
+            margin: 0;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="messages">
+            <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="card-header">
+        <h2>Ration Card Details</h2>
+        <p style="margin: 0.5em 0 0 0; font-size: 1.2em;">Card Number: {{ household.card_number }}</p>
+    </div>
+
+    <div class="info">
+        <h3 style="margin-top: 0; text-align: left;">Head of Family Information</h3>
+        <div class="info-row">
+            <span class="info-label">Full Name:</span>
+            <span class="info-value">{{ household.full_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Date of Birth:</span>
+            <span class="info-value">{{ household.dob }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Gender:</span>
+            <span class="info-value">{{ household.gender }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Mobile Number:</span>
+            <span class="info-value">{{ household.mobile_number }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Aadhaar Number:</span>
+            <span class="info-value">{{ household.aadhaar_number }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Card Type:</span>
+            <span class="info-value">{{ household.card_type }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Residential Address:</span>
+            <span class="info-value">{{ household.residential_address }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Documents:</span>
+            <span class="info-value">
+                {% if household.proof_of_address %}<a class="pdf-link" href="/{{ household.proof_of_address }}" target="_blank">Proof of Address</a>{% endif %}
+                {% if household.aadhaar_address %}<a class="pdf-link" href="/{{ household.aadhaar_address }}" target="_blank">Aadhaar Address</a>{% endif %}
+                {% if household.electricity_water_bill %}<a class="pdf-link" href="/{{ household.electricity_water_bill }}" target="_blank">Utility Bill</a>{% endif %}
+                {% if household.rent_agreement %}<a class="pdf-link" href="/{{ household.rent_agreement }}" target="_blank">Rent Agreement</a>{% endif %}
+                {% if household.head_pancard_voter %}<a class="pdf-link" href="/{{ household.head_pancard_voter }}" target="_blank">PAN / Voter ID</a>{% endif %}
+                {% if household.income_certificate %}<a class="pdf-link" href="/{{ household.income_certificate }}" target="_blank">Income Certificate</a>{% endif %}
+                {% if not (household.proof_of_address or household.aadhaar_address or household.electricity_water_bill or household.rent_agreement or household.head_pancard_voter or household.income_certificate) %}No documents uploaded{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <h3>Family Members</h3>
+    {% if members %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Relationship</th>
+                    <th>Date of Birth</th>
+                    <th>Aadhaar Number</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in members %}
+                <tr>
+                    <td>{{ m.name }}</td>
+                    <td>{{ m.relation_to_head }}</td>
+                    <td>{{ m.age_or_dob }}</td>
+                    <td>{{ m.aadhaar_number if m.aadhaar_number else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="info">
+        <p style="text-align: center; color: #999;">No family members registered.</p>
+    </div>
+    {% endif %}
+
+    <div class="back-link">
+        <a href="{{ url_for('customer_login') }}">Back to Home</a>
+    </div>
+</body>
+</html>
